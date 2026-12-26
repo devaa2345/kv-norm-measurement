@@ -57,6 +57,8 @@ Unedited output of `python measure.py` on a clean checkout: `stdout.txt`.
 under the Apache License 2.0 by DeepMind, https://github.com/google-deepmind/pg19), each with a question asking for one
 sentence of the passage word for word. Only the first 60,000 characters of each passage are used.
 
+Measurements by Shis Maheta and Dev Patel.
+
 ## Licence
 
 MIT for the code. Prompt texts: see above.
