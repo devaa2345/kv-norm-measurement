@@ -28,15 +28,29 @@ with the span restored to full precision and once with it quantized, and the att
 heads and question tokens) is compared. Each prompt contributes the mean log ratio over its spans; the 95% interval resamples
 prompts, not spans.
 
-## Result (output/stdout.txt)
+## Result
 
-See `output/stdout.txt` for the unedited output of `python measure.py` on a clean checkout with the versions in
-`requirements.txt`. Configurations: 4-bit on axis 0 (the library default: `nbits=4`, `axis_key=0`, `axis_value=0`,
-`q_group_size=64`, `residual_length=128`), 2-bit on axis 0, and 2-bit on axis -1.
+`Qwen/Qwen3-8B`, 50 prompts, up to 6 spans each; 95% intervals resample prompts (10,000).
 
-On the cache tensor of shape (batch, heads, tokens, head_dim), axis 0 forms its groups of 64 along each token's head
-dimension (per-token quantization); axis -1 forms them per channel.
+| configuration | key-norm change | span attention ratio |
+|---|---|---|
+| quanto 4-bit, axis 0 (library default) | +1.00% | 0.791 [0.772, 0.808] |
+| quanto 2-bit, axis 0 (default axis) | **+21.43%** | **0.215** [0.207, 0.223] |
+| quanto 2-bit, axis -1 (per-channel) | +3.06% | 0.692 [0.686, 0.697] |
 
+At 2 bits on the default axis, a span kept at full precision inside the cache receives about a
+fifth of the attention it receives when quantized along with everything else. A residual window,
+a restored span or a mixed-precision carve-out is therefore attended to *less* than the quantized
+keys around it.
+
+The library default (`nbits=4`, `axis_key=0`, `axis_value=0`, `q_group_size=64`,
+`residual_length=128`) is much milder at 0.791. Switching to `axis_key=-1` at 2 bits gives 0.692,
+so the grouping orientation accounts for most of the difference, not the bit-width alone.
+
+On the cache tensor of shape (batch, heads, tokens, head_dim), axis 0 forms its groups of 64
+along each token's head dimension (per-token quantization); axis -1 forms them per channel.
+
+Unedited output of `python measure.py` on a clean checkout: `stdout.txt`.
 ## Prompts
 
 `prompts.jsonl` holds 50 passages from the PG-19 test set (Project Gutenberg books published before 1919; PG-19 is distributed
