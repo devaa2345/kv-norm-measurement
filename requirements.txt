@@ -1,0 +1,10 @@
+# Versions used for the numbers in output/. torch: install the build for your CUDA (the run used 2.14.1 with CUDA 13.0, e.g.
+#   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130 ), then:  pip install -r requirements.txt
+torch==2.14.1
+transformers==5.2.0
+optimum-quanto==0.2.7
+accelerate==1.15.0
+numpy==2.2.6
+safetensors==0.8.0
+tokenizers==0.22.2
+huggingface-hub==1.33.0
