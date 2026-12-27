@@ -44,8 +44,16 @@ a restored span or a mixed-precision carve-out is therefore attended to *less* t
 keys around it.
 
 The library default (`nbits=4`, `axis_key=0`, `axis_value=0`, `q_group_size=64`,
-`residual_length=128`) is much milder at 0.791. Switching to `axis_key=-1` at 2 bits gives 0.692,
-so the grouping orientation accounts for most of the difference, not the bit-width alone.
+`residual_length=128`) is much milder at 0.791. Switching to `axis_key=-1` at 2 bits gives 0.692.
+
+The grouping axis is not what causes the inflation. Two further measurements on the same harness:
+halving the group size on the default axis (`q_group_size=32`, 2-bit, axis 0) gives +11.77% and
+0.345 [0.336, 0.353], about half the inflation; and ExLlamaV3's cache quantizer, which groups per
+token along the same head dimension but Hadamard-rotates each group of 32 before setting the
+scale, gives -2.25% and 0.977 [0.960, 0.993] at 2 bits. So group *size* accounts for roughly half
+and the remainder comes from the quantizer's handling of outliers within a group, not from the
+orientation. Which part of that remainder is the rotation as against the symmetric-versus-
+asymmetric scale has not been separated here. Qwen3-8B only.
 
 On the cache tensor of shape (batch, heads, tokens, head_dim), axis 0 forms its groups of 64
 along each token's head dimension (per-token quantization); axis -1 forms them per channel.
